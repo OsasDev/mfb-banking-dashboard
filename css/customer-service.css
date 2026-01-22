@@ -1,0 +1,108 @@
+/* Customer Service Dashboard Specific Styles */
+.service-kpi {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e0e0e0;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.search-result-item {
+    padding: 0.75rem;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.search-result-item:hover {
+    background-color: #f8f9fa;
+}
+
+.customer-card {
+    background: white;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #ddd;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.customer-high-risk {
+    border-left-color: #e74c3c;
+    background: #ffeaea;
+}
+
+.customer-medium-risk {
+    border-left-color: #f39c12;
+    background: #fff4e6;
+}
+
+.customer-low-risk {
+    border-left-color: #27ae60;
+    background: #eaffea;
+}
+
+.customer-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #3498db;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.complaint-log {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.complaint-item {
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 8px;
+    background: white;
+    border-left: 4px solid #ddd;
+}
+
+.complaint-pending {
+    border-left-color: #f39c12;
+}
+
+.complaint-in-progress {
+    border-left-color: #3498db;
+}
+
+.complaint-resolved {
+    border-left-color: #27ae60;
+}
+
+.complaint-escalated {
+    border-left-color: #e74c3c;
+}
+
+.badge-custom {
+    font-size: 0.8em;
+    padding: 0.3em 0.7em;
+}

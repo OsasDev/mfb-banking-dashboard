@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CFO Dashboard - MFB Banking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/cfo.css">
+</head>
+<body>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="fas fa-chart-pie me-3"></i>CFO Dashboard</h1>
+                    <p class="lead mb-0">Financial Performance & Risk Management</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-light me-2" onclick="app.refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-outline-light me-2" onclick="cfoCharts.generateFinancialReport()">
+                            <i class="fas fa-file-pdf"></i> Report
+                        </button>
+                        <button class="btn btn-light" onclick="app.logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark last-refreshed">Loading...</span>
+                        <span class="badge bg-success ms-2 user-role">CFO</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="data-loading">
+            <div class="spinner-border text-success spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h4 class="mt-3">Loading CFO Dashboard Data...</h4>
+            <p>Analyzing financial performance metrics</p>
+        </div>
+
+        <!-- Main Dashboard Content -->
+        <div id="dashboardContent" style="display: none;">
+            <!-- Financial KPIs -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card financial-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Total Revenue</h6>
+                                <div class="kpi-value" id="totalRevenue">₦0</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-success" id="revenueTrend">+0%</span>
+                                    <small class="text-muted ms-2">YTD Growth</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-money-bill-trend-up fa-2x text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card financial-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Net Profit</h6>
+                                <div class="kpi-value" id="netProfit">₦0</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-success" id="profitMargin">0%</span>
+                                    <small class="text-muted ms-2">Margin</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-chart-line fa-2x text-primary opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card financial-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Loan Portfolio</h6>
+                                <div class="kpi-value" id="loanPortfolio">₦0</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-warning" id="nplRatio">0%</span>
+                                    <small class="text-muted ms-2">NPL Ratio</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-hand-holding-dollar fa-2x text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card financial-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Cost-to-Income</h6>
+                                <div class="kpi-value" id="costToIncome">0%</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-danger" id="costTrend">+0%</span>
+                                    <small class="text-muted ms-2">Efficiency</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-balance-scale fa-2x text-danger opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Tabs -->
+            <ul class="nav nav-tabs" id="cfoTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="financials-tab" data-bs-toggle="tab" 
+                            data-bs-target="#financials" type="button">
+                        <i class="fas fa-calculator me-2"></i>Financial Statements
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="loans-tab" data-bs-toggle="tab" 
+                            data-bs-target="#loans" type="button">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Loan Portfolio
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="risk-tab" data-bs-toggle="tab" 
+                            data-bs-target="#risk" type="button">
+                        <i class="fas fa-shield-alt me-2"></i>Risk Management
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="forecast-tab" data-bs-toggle="tab" 
+                            data-bs-target="#forecast" type="button">
+                        <i class="fas fa-chart-line me-2"></i>Forecasting
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content mt-4" id="cfoTabContent">
+                <!-- Financial Statements Tab -->
+                <div class="tab-pane fade show active" id="financials" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="chart-container mb-4">
+                                <h4>Income Statement Overview</h4>
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <canvas id="revenueBreakdownChart" height="150"></canvas>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <canvas id="expenseBreakdownChart" height="150"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <h5>Financial Ratios</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Ratio</th>
+                                                <th>Current</th>
+                                                <th>Industry Avg</th>
+                                                <th>Target</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="financialRatiosTable">
+                                            <tr>
+                                                <td colspan="5" class="text-center">Loading financial ratios...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4">
+                            <div class="chart-container mb-4">
+                                <h5>Profit & Loss Statement</h5>
+                                <div id="profitLossSummary">
+                                    <!-- P&L summary will be loaded here -->
+                                </div>
+                                <button class="btn btn-outline-success w-100 mt-3" onclick="cfoCharts.downloadFinancialStatement()">
+                                    <i class="fas fa-download me-2"></i>Download Full Statement
+                                </button>
+                            </div>
+                            
+                            <div class="chart-container">
+                                <h5>Quick Financial Actions</h5>
+                                <div class="list-group">
+                                    <button class="list-group-item list-group-item-action" onclick="cfoCharts.runFinancialAudit()">
+                                        <i class="fas fa-search-dollar me-2"></i>
+                                        Run Financial Audit
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="cfoCharts.analyzeCostStructure()">
+                                        <i class="fas fa-chart-pie me-2"></i>
+                                        Analyze Cost Structure
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="cfoCharts.reviewLoanProvisions()">
+                                        <i class="fas fa-file-contract me-2"></i>
+                                        Review Loan Provisions
+                                    </button>
+                                    <button class="list-group-item list-group-item-action" onclick="cfoCharts.generateBudgetReport()">
+                                        <i class="fas fa-file-alt me-2"></i>
+                                        Generate Budget Report
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loan Portfolio Tab -->
+                <div class="tab-pane fade" id="loans" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Loan Portfolio Composition</h5>
+                                <canvas id="loanPortfolioChart" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Non-Performing Loans Trend</h5>
+                                <canvas id="nplTrendChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="chart-container">
+                                <h5>Loan Portfolio Quality Analysis</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Loan Product</th>
+                                                <th>Active Loans</th>
+                                                <th>Total Value</th>
+                                                <th>Avg Interest Rate</th>
+                                                <th>Delinquency Rate</th>
+                                                <th>Risk Rating</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="loanPortfolioTable">
+                                            <!-- Loan portfolio data will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Management Tab -->
+                <div class="tab-pane fade" id="risk" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Credit Risk Exposure</h5>
+                                <canvas id="creditRiskChart" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Liquidity Position</h5>
+                                <canvas id="liquidityChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="chart-container">
+                                <h5>Risk Dashboard</h5>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="card text-white bg-warning mb-3">
+                                            <div class="card-body text-center">
+                                                <h6>High-Risk Loans</h6>
+                                                <div class="display-4" id="highRiskLoans">0</div>
+                                                <small>Require Immediate Attention</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-white bg-info mb-3">
+                                            <div class="card-body text-center">
+                                                <h6>Watchlist Accounts</h6>
+                                                <div class="display-4" id="watchlistAccounts">0</div>
+                                                <small>Monitor Closely</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-white bg-danger mb-3">
+                                            <div class="card-body text-center">
+                                                <h6>Delinquent Loans</h6>
+                                                <div class="display-4" id="delinquentLoans">0</div>
+                                                <small>Past Due > 30 days</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="card text-white bg-success mb-3">
+                                            <div class="card-body text-center">
+                                                <h6>Healthy Loans</h6>
+                                                <div class="display-4" id="healthyLoans">0</div>
+                                                <small>Performing Well</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forecasting Tab -->
+                <div class="tab-pane fade" id="forecast" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Revenue Forecast</h5>
+                                <canvas id="revenueForecastChart" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-container">
+                                <h5>Expense Forecast</h5>
+                                <canvas id="expenseForecastChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="chart-container">
+                                <h5>Financial Projections</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Metric</th>
+                                                <th>Q1 Projection</th>
+                                                <th>Q2 Projection</th>
+                                                <th>Q3 Projection</th>
+                                                <th>Q4 Projection</th>
+                                                <th>Annual Forecast</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="forecastTable">
+                                            <tr>
+                                                <td>Total Revenue</td>
+                                                <td id="q1Revenue">₦0</td>
+                                                <td id="q2Revenue">₦0</td>
+                                                <td id="q3Revenue">₦0</td>
+                                                <td id="q4Revenue">₦0</td>
+                                                <td id="annualRevenue" class="fw-bold">₦0</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Net Profit</td>
+                                                <td id="q1Profit">₦0</td>
+                                                <td id="q2Profit">₦0</td>
+                                                <td id="q3Profit">₦0</td>
+                                                <td id="q4Profit">₦0</td>
+                                                <td id="annualProfit" class="fw-bold">₦0</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Loan Disbursement</td>
+                                                <td id="q1Loans">₦0</td>
+                                                <td id="q2Loans">₦0</td>
+                                                <td id="q3Loans">₦0</td>
+                                                <td id="q4Loans">₦0</td>
+                                                <td id="annualLoans" class="fw-bold">₦0</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/sheets-api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/cfo-charts.js"></script>
+    
+    <script>
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await app.init();
+                await cfoCharts.initializeDashboard();
+            } catch (error) {
+                console.error('Dashboard initialization failed:', error);
+            }
+        });
+    </script>
+</body>
+</html>

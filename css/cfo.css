@@ -1,0 +1,54 @@
+/* CFO Dashboard Specific Styles */
+.financial-kpi {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e0e0e0;
+}
+
+.financial-kpi .kpi-value {
+    font-size: 2.2rem;
+}
+
+.financial-kpi .text-success {
+    color: #27ae60 !important;
+}
+
+.financial-kpi .text-danger {
+    color: #e74c3c !important;
+}
+
+.risk-indicator {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1rem auto;
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.risk-low {
+    background: #27ae60;
+}
+
+.risk-medium {
+    background: #f39c12;
+}
+
+.risk-high {
+    background: #e74c3c;
+}
+
+.profit-loss-item {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.profit-loss-item:last-child {
+    border-bottom: none;
+}

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Service Dashboard - MFB Banking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/customer-service.css">
+</head>
+<body>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1><i class="fas fa-headset me-3"></i>Customer Service Dashboard</h1>
+                    <p class="lead mb-0">Service Quality & Customer Support Management</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-light me-2" onclick="app.refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <button class="btn btn-outline-light me-2" onclick="serviceCharts.exportServiceReport()">
+                            <i class="fas fa-file-export"></i> Report
+                        </button>
+                        <button class="btn btn-light" onclick="app.logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark last-refreshed">Loading...</span>
+                        <span class="badge bg-warning ms-2 user-role">Service</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4">
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="data-loading">
+            <div class="spinner-border text-warning spinner" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <h4 class="mt-3">Loading Customer Service Dashboard...</h4>
+            <p>Analyzing service metrics and customer issues</p>
+        </div>
+
+        <!-- Main Dashboard Content -->
+        <div id="dashboardContent" style="display: none;">
+            <!-- Service KPIs -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card service-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Failed Transactions</h6>
+                                <div class="kpi-value" id="failedTransactions">0</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-danger" id="failureRate">0%</span>
+                                    <small class="text-muted ms-2">Failure Rate</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-exclamation-triangle fa-2x text-danger opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card service-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Active Complaints</h6>
+                                <div class="kpi-value" id="activeComplaints">0</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-warning" id="complaintTrend">+0</span>
+                                    <small class="text-muted ms-2">Today</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-tasks fa-2x text-warning opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card service-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Avg Resolution Time</h6>
+                                <div class="kpi-value" id="avgResolutionTime">0h</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-success" id="slaCompliance">0%</span>
+                                    <small class="text-muted ms-2">SLA Compliance</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-clock fa-2x text-success opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6">
+                    <div class="kpi-card service-kpi">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="text-muted mb-2">Customer Satisfaction</h6>
+                                <div class="kpi-value" id="customerSatisfaction">0%</div>
+                                <div class="mt-2">
+                                    <span class="badge bg-info" id="satisfactionTrend">+0%</span>
+                                    <small class="text-muted ms-2">vs Last Week</small>
+                                </div>
+                            </div>
+                            <i class="fas fa-smile fa-2x text-info opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Customer Lookup -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0"><i class="fas fa-search me-2"></i>Customer Lookup</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="search-box">
+                                <input type="text" id="customerSearch" class="form-control" 
+                                       placeholder="Search by name, account, phone..." 
+                                       onkeyup="serviceCharts.searchCustomers()">
+                                <div id="searchResults" class="search-results"></div>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary w-100" onclick="complaints.showComplaintModal()">
+                                    <i class="fas fa-plus-circle me-2"></i>Log New Complaint
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Quick Stats</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <small class="text-muted">Top Failure Reasons</small>
+                                <div id="failureReasonsList"></div>
+                            </div>
+                            <div class="mb-3">
+                                <small class="text-muted">Most Active Channels</small>
+                                <div id="channelIssuesList"></div>
+                            </div>
+                            <div>
+                                <small class="text-muted">High Risk Customers</small>
+                                <div id="highRiskCount" class="fs-4 fw-bold text-danger">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-8">
+                    <!-- Main Content Tabs -->
+                    <ul class="nav nav-tabs" id="serviceTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="issues-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#issues" type="button">
+                                <i class="fas fa-exclamation-circle me-2"></i>Live Issues
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="complaints-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#complaints" type="button">
+                                <i class="fas fa-tasks me-2"></i>Complaints
+                                <span class="badge bg-danger badge-custom ms-1" id="complaintBadge">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="analytics-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#analytics" type="button">
+                                <i class="fas fa-chart-line me-2"></i>Service Analytics
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="customers-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#customers" type="button">
+                                <i class="fas fa-users me-2"></i>Customers
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content mt-3" id="serviceTabContent">
+                        <!-- Live Issues Tab -->
+                        <div class="tab-pane fade show active" id="issues" role="tabpanel">
+                            <div class="chart-container">
+                                <h5>Failed Transactions Timeline</h5>
+                                <canvas id="issuesChart" height="100"></canvas>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <h5>Failure Reasons Distribution</h5>
+                                        <canvas id="failureChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <h5>Issues by Channel</h5>
+                                        <canvas id="channelChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Complaints Tab -->
+                        <div class="tab-pane fade" id="complaints" role="tabpanel">
+                            <div class="d-flex justify-content-between mb-3">
+                                <h5>Complaint Management System</h5>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary me-2" onclick="complaints.filterComplaints('all')">All</button>
+                                    <button class="btn btn-sm btn-outline-warning me-2" onclick="complaints.filterComplaints('pending')">Pending</button>
+                                    <button class="btn btn-sm btn-outline-info me-2" onclick="complaints.filterComplaints('in-progress')">In Progress</button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="complaints.filterComplaints('resolved')">Resolved</button>
+                                </div>
+                            </div>
+                            <div id="complaintsList" class="complaint-log">
+                                <!-- Complaints will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Service Analytics Tab -->
+                        <div class="tab-pane fade" id="analytics" role="tabpanel">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <h5>Service Performance Trends</h5>
+                                        <canvas id="performanceChart" height="150"></canvas>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="chart-container">
+                                        <h5>Resolution Time Distribution</h5>
+                                        <canvas id="resolutionChart" height="150"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <h5>Customer Risk Analysis</h5>
+                                <canvas id="riskChart" height="100"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Customers Tab -->
+                        <div class="tab-pane fade" id="customers" role="tabpanel">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-filter"></i></span>
+                                        <select class="form-select" id="riskFilter" onchange="serviceCharts.filterCustomersByRisk()">
+                                            <option value="all">All Customers</option>
+                                            <option value="high">High Risk Only</option>
+                                            <option value="medium">Medium Risk</option>
+                                            <option value="low">Low Risk</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-sort"></i></span>
+                                        <select class="form-select" id="sortFilter" onchange="serviceCharts.sortCustomers()">
+                                            <option value="risk">Sort by Risk Level</option>
+                                            <option value="name">Sort by Name</option>
+                                            <option value="issues">Sort by Issue Count</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="customersList">
+                                <!-- Customer cards will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complaint Modal -->
+    <div class="modal fade" id="complaintModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Log New Customer Complaint</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Customer</label>
+                        <input type="text" class="form-control" id="complaintCustomer" 
+                               placeholder="Start typing customer name or account number...">
+                        <div id="customerSuggestions" class="search-results"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Complaint Type</label>
+                        <select class="form-select" id="complaintType">
+                            <option value="transaction">Transaction Failed</option>
+                            <option value="account">Account Access Issue</option>
+                            <option value="loan">Loan Related</option>
+                            <option value="technical">Technical Problem</option>
+                            <option value="service">Poor Service</option>
+                            <option value="fraud">Fraud/Suspicious Activity</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Priority</label>
+                                <select class="form-select" id="complaintPriority">
+                                    <option value="low">Low</option>
+                                    <option value="medium" selected>Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Assigned To</label>
+                                <input type="text" class="form-control" id="assignedTo" 
+                                       placeholder="Agent name or ID" value="">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Complaint Details</label>
+                        <textarea class="form-control" id="complaintDetails" rows="4" 
+                                  placeholder="Describe the issue in detail..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="complaints.saveComplaint()">
+                        <i class="fas fa-save me-2"></i>Save Complaint
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/sheets-api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/customer-service-charts.js"></script>
+    <script src="../js/complaints.js"></script>
+    
+    <script>
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await app.init();
+                await serviceCharts.initializeDashboard();
+                complaints.loadComplaints();
+            } catch (error) {
+                console.error('Dashboard initialization failed:', error);
+            }
+        });
+    </script>
+</body>
+</html>
